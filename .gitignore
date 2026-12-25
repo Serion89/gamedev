@@ -16,3 +16,5 @@ bench/unity/Assets/Built.asset
 bench/unity/Assets/HDRP.asset
 bench/unity/Assets/Hero.unity
 *.meta
+# downloaded by demo/fetch.py
+demo/cc0/
