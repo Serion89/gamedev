@@ -13,8 +13,9 @@ Do this after every graphics change. One step at a time, picture and numbers aft
 4. **What casts a shadow that nobody sees?** Grass, small props, far trees. Switch it off.
 5. **Which pixels are paid twice?** Overdraw of leaves, particles and glass; full-size effects that look the same at half size.
 6. **Which frames are not needed?** Frame limit, vertical sync, low rate in menus and when the window is minimised, slower updates for far animation, AI and reflections.
-7. **Then upscaling**, last. It hides cost, it does not remove it.
-8. Compare pictures. A visible loss goes back, or becomes a lower level in `references/quality-levels.md`.
+7. **What is worked out again every frame but never changes?** Bounced light and lamp shadows in a fixed room: **bake** them. With few triangles and a high frame time, look here first.
+8. **Then upscaling**, last. It hides cost, it does not remove it.
+9. Compare pictures. A visible loss goes back, or becomes a lower level in `references/quality-levels.md`.
 
 ## Method
 
@@ -113,12 +114,19 @@ A GPU at 100 % with unlimited fps is normal; a **frame limit** saves heat and no
 - HDRP by code: save a material as an asset before setting its **diffusion profile**, and put the profile into the volume's **DiffusionProfileList**.
 - Right-handed data into Unity: negate Z in positions and normals, quaternion `(-x, -y, z, w)`, V to `1 - v`, and reverse the triangles. An object that shows its inside means the last step is missing.
 
+- Bake: objects **Contribute GI**, import option **Generate Lightmap UVs**, sun **Mixed**, fixed lamps **Baked**, **Adaptive Probe Volumes** for what moves. By script: `Lightmapping.Bake()` in an editor method, run with `-batchmode -executeMethod`.
+
 ## Godot notes
 
 - Read **Monitors** and the **Visual Profiler** in the debugger; measure an exported release build for final numbers.
 - Frustum culling is automatic; rooms need **OccluderInstance3D**. **Visibility ranges** (HLOD) work with the mesh LOD made at import.
 - **MultiMeshInstance3D** for thousands of equal things; alpha-blended materials are not instanced automatically.
-- **LightmapGI** for static scenes. SDFGI, SSIL and volumetric fog are costly: switch each off and measure.
+- **LightmapGI** for fixed rooms, also on strong hardware. SDFGI is made for large open scenes; **VoxelGI** suits a small room whose light has to change. SDFGI, SSIL and volumetric fog are costly: switch each off and measure.
+- Bake without a click: `scripts/godot/bake_lightmaps/`. `prepare.gd` makes UV2, sets bake modes and saves the room as a scene, also one that is built by code; `plugin.gd` bakes that scene from the command line. It needs a desktop with a graphics card and a window, not `--headless`. If it cannot run, ask the user to open the scene, select the LightmapGI node and press **Bake Lightmaps**.
+- Imported models: Import dock, Meshes > Light Baking = **Static Lightmaps**. Box, plane and the like: **Add UV2**.
+- Do not lower the ray counts of the bake below 32: with lamps that have a size, 4.8 then writes invalid values and walls turn white or black. For a quick test use quality Low and a coarser texel.
+- LightmapGI bakes only its siblings and its own children. Light through the wall joints: thicker walls, or **Interior** on when no sky light has to come in.
+- Exported games show a bake but cannot make one, so levels generated while playing need live light or probes.
 - 2D: texture atlases, few materials and lights per canvas item.
 - MultiMesh LOD is chosen per cell, by the distance to the cell. With large cells a near tree gets a far LOD and loses thin stems, so twigs float. Use small cells (3 m) near the player and large ones (12 m) further out.
 
@@ -127,6 +135,7 @@ A GPU at 100 % with unlimited fps is normal; a **frame limit** saves heat and no
 - `stat unit` first (game, draw, GPU time), then `stat gpu` or `ProfileGPU`; **Unreal Insights** for spikes.
 - Set `r.VSync 0` and `t.MaxFPS 0` while measuring; test a packaged build.
 - **Nanite**, **Lumen** and **Virtual Shadow Maps** have their own costs; compare each against the cheaper path.
+- Fixed rooms: **Lightmass** or **GPU Lightmass** with static or stationary lights, compared against Lumen for the same view.
 - **PSO precaching** against shader stutter. **Scalability groups** for presets. **HLOD** for open worlds. **TSR** with `r.ScreenPercentage`.
 - Fixed cameras: `BugIt` stores a position, `BugItGo` returns to it, `HighResShot 1920x1080` takes the picture.
 

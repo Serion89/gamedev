@@ -18,3 +18,7 @@ bench/unity/Assets/Hero.unity
 *.meta
 # downloaded by demo/fetch.py
 demo/cc0/
+demo/*.scn
+demo/*.lmbake
+demo/*.exr
+demo/*.exr.import

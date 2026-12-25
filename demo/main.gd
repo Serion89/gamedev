@@ -3,6 +3,10 @@
 #   --quality  low | mid | high | extreme
 #   --upscale  native | bilinear | fsr1 | fsr2   with --scale=0.67
 #   --optimise 1   cull, split and shorten what cannot be seen
+# Baked light, interior only. Save the room, bake it in the editor, look at it:
+#   godot --path demo -- --scene=interior --save=res://interior.scn
+#   godot --path demo --editor -- --bake=res://interior.scn
+#   godot --path demo -- --scene=interior --load=res://interior.scn --quality=high
 # Animation frames: -- --scene=reload --variant=after --frames=C:/path/dir
 extends Node3D
 
@@ -10,7 +14,7 @@ const Q = preload("res://quality.gd")
 
 
 func _ready() -> void:
-	var args := {"scene": "forest", "variant": "after", "frames": "", "quality": "high", "upscale": "native", "scale": "1.0", "optimise": "0"}
+	var args := {"scene": "forest", "variant": "after", "frames": "", "quality": "high", "upscale": "native", "scale": "1.0", "optimise": "0", "save": "", "load": ""}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		if kv.size() == 2:
@@ -19,9 +23,22 @@ func _ready() -> void:
 	Q.upscale = args["upscale"]
 	Q.scale = float(args["scale"])
 	Q.optimise = args["optimise"] == "1"
-	var scene = load("res://scenes/%s.gd" % args["scene"]).new()
-	add_child(scene)
-	scene.build(args["variant"] == "after")
+	Q.baked = args["load"] != ""
+	var scene: Node3D
+	if args["load"] != "":
+		scene = load(args["load"]).instantiate()
+		add_child(scene)
+	else:
+		scene = load("res://scenes/%s.gd" % args["scene"]).new()
+		add_child(scene)
+		if args["save"] != "":
+			scene.baked = true
+		scene.build(args["variant"] == "after")
+	if args["save"] != "":
+		scene.set_script(null)
+		var err: Error = load("res://addons/bake_lightmaps/prepare.gd").save(scene, args["save"])
+		get_tree().quit(0 if err == OK else 1)
+		return
 	if args["variant"] == "after":
 		var worlds := find_children("*", "WorldEnvironment", true, false)
 		if worlds.size() > 0:

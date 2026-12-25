@@ -6,6 +6,7 @@ static var level := 2          # index into LEVELS
 static var optimise := false
 static var upscale := "native" # native, bilinear, fsr1, fsr2
 static var scale := 1.0
+static var baked := false     # light comes from a lightmap, so no screen-space bounce on top
 
 
 static func density() -> float:
@@ -37,7 +38,7 @@ static func apply(view: Viewport, env: Environment, suns: Array) -> void:
 		if level == 3:
 			sun.light_angular_distance = 0.5
 	env.ssao_enabled = level >= 1
-	env.ssil_enabled = level >= 2
+	env.ssil_enabled = level >= 2 and not baked
 	env.glow_enabled = level >= 1
 	env.volumetric_fog_enabled = env.volumetric_fog_enabled and level >= 2
 	env.ssr_enabled = level == 3

@@ -29,6 +29,7 @@ It is for games only. It works on a game you already have and can also help to s
 
 - **Four graphics levels:** low, mid, high, extreme, with budgets for each.
 - **Optimization is part of every job:** do we need this many triangles for this resolution, what is drawn but never seen, which frames are not needed.
+- **Baked light for rooms that do not change:** bounced light is worked out once instead of in every frame, at every graphics level. For Godot 4 there is a script that prepares and bakes a room without a click, also one that is built by code.
 - **Upscalers and settings:** what to offer for DLSS, FSR, XeSS and MetalFX, plus a ready settings script for Godot 4.
 - **Real sound only:** finds free recordings and puts them on the right frame, no generated noise. Claude cannot hear, so a person has to judge the result.
 - **Works from your reference picture,** and can fetch more that are CC0 or public domain.
@@ -97,6 +98,11 @@ These are demo scenes built for this repository, not a shipped game. "Before" is
 ![forest](images/forest.jpg)
 ![lake](images/lake.jpg)
 ![interior](images/interior.jpg)
+
+The interior above is lit **live** (SDFGI and screen-space bounce in every frame, 5.6 ms). Nothing in it changes, so baking is the better choice, and the skill now does that. That room has not been baked and measured yet, so there is no new time to show. The bake script itself was tested on a small room in Godot 4.8:
+
+![small test room, live lamp and baked](images/baked_room.png)
+
 ![pistol](images/gun.jpg)
 
 ### 2D pixel art
@@ -138,7 +144,7 @@ Copy `skills/gamedev` to `~/.claude/skills/`. Then say what you want: "make my f
 
 | Engine | State |
 |---|---|
-| Godot 4.8 | all demos, capture script, settings script |
+| Godot 4.8 | all demos, capture script, settings script; bake script on a small test room only |
 | Unity 6000.6, HDRP 17.6 | the lake and pistol scene above, frame time test |
 | Unity 6000.6, built-in pipeline | capture script |
 | Unreal | not tested. Nanite, Lumen and path tracing may allow better results than shown here |
@@ -151,6 +157,12 @@ Frame times are at 1600x900 on an RTX 4060 Laptop GPU, single runs except for th
     godot --path demo -- --scene=forest --variant=after --quality=extreme --optimise=1
 
 The first line downloads the textures and skies (about 70 MB, CC0) once into `demo/cc0`; they are not in this repository. It needs only Python 3.
+
+The interior with baked light. The bake needs a desktop with a graphics card:
+
+    godot --path demo -- --scene=interior --save=res://interior.scn
+    godot --path demo --editor -- --bake=res://interior.scn
+    godot --path demo -- --scene=interior --load=res://interior.scn
 
 Scenes: `forest`, `lake`, `interior`, `gun`, `reload`, `pixel`. All options are at the top of `demo/main.gd`. `reload` plays only while recording with `--frames=DIR`.
 

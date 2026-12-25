@@ -1,6 +1,6 @@
 # Recipes: complaint to exact settings
 
-Contents: how to use, flat outdoor scene, sun rays, dark or flat room, plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, floaty jump and weak hits, blurry pixel art, flat 2D scene.
+Contents: how to use, flat outdoor scene, sun rays, static room (baked), changing room (live), plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, floaty jump and weak hits, blurry pixel art, flat 2D scene.
 
 ## How to use
 
@@ -42,7 +42,29 @@ Too grey: halve both fog densities before touching contrast. Still flat: turn th
 
 The low density is on purpose: strong sun energy in thin fog gives rays, dense fog gives a grey veil. Rays need blockers. Where the visible trees do not break the light, add shadow-only trunks out of view. Still no visible ray: additive **light shaft cards** in the sun direction.
 
-## Dark or flat room
+## Static room: dark, flat or slow
+
+For a room whose walls and lamps do not change. Godot 4, **starting point**: the bake itself was run in 4.8, the values were not tuned by eye. Steps: `scripts/godot/bake_lightmaps/`.
+
+| | Value |
+|---|---|
+| LightmapGI | quality High, bounces 3, directional on, denoiser on |
+| map detail | 0.04 m per texel; 0.1 for the quick test bake |
+| sun | bake mode **Dynamic** (direct light live, bounce baked), angular distance 0.5 |
+| fixed lamps | bake mode **Static**, size 0.05 or more |
+| fill lamps, SDFGI, SSIL | **off**: the bake does their work |
+| ReflectionProbe | size of the room, box projection, interior, update once, ambient disabled |
+| SSAO | radius 0.5, intensity 1 to 1.5; the bake already darkens corners |
+| volumetric fog | off, unless the sun rays are wanted; it stays a live cost |
+| exposure | set it **after** the bake |
+
+- The colour of walls and floor tints everything through the bounces. If the whole room turns orange or red, take saturation out of the wall and the lamp before touching the grading.
+- Too dark: more bounces or a paler wall first, then exposure. No new fill lamp.
+- Window light too weak: the sky lights the room through the opening; raise the sky energy of the bake.
+
+## Changing room: dark or flat
+
+Only when lamps, walls or the time of day change while playing. Otherwise use the static room above: this one pays for its light in every frame.
 
 Godot 4, tested with one window and one lamp:
 

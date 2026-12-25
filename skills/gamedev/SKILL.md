@@ -25,8 +25,9 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 1. **See it.** Run the real build and take pictures from fixed cameras, or play the part. Never judge from code alone. If the game cannot run here, ask the user for screenshots or a clip and for frame times; without them, mark every result **unverified**.
 2. **Name the fault** in plain words ("the wall has one flat colour", "the player only presses E"), then find the matching technique in the reference file. If `references/recipes.md` has the complaint, start from its values.
 3. **Pick the smallest change with the largest effect.** Order for looks: light, then materials, then shapes, then dressing, then post-processing. Order for speed: measure, then the largest cost first.
+   Before any work on light, answer **does the light or the room change while playing?** No: **bake** it, at every graphics level. Yes: live bounce. See "Baked or live" in `references/graphics.md`.
 4. **Change one thing.** Keep a switch or the old build so both can be compared.
-5. **Prove it.** Same cameras, before and after; frame time in ms at the same places. No gain: remove the change and write down that it failed.
+5. **Prove it.** Same cameras, before and after; frame time in ms at the same places, and the bake time if light was baked. No gain: remove the change and write down that it failed.
 6. **Optimize.** Always, also after pure graphics work: run the pass in `references/optimization.md` and report triangles, draw calls and ms before and after.
 7. **Regression round.** Play through or run the tests; look for new faults next to the change (floating objects, clipping, blocked paths, unreadable text).
 8. **Log** the decision, the reason and the measured number in the decision file of the project.
@@ -46,7 +47,7 @@ Usage is at the top of each script; one `shots.json` has the same keys in Unity 
 
 | Complaint or request | Read |
 |---|---|
-| exact start values for a common complaint (flat outdoor scene, sun rays, room, weapon, lake, slow forest, reload, jump, pixel art) | `references/recipes.md`, with the reference of that area |
+| exact start values for a common complaint (flat outdoor scene, sun rays, static or changing room, weapon, lake, slow forest, reload, jump, pixel art) | `references/recipes.md`, with the reference of that area |
 | blocky, flat, plastic, empty, unrealistic, bad light, ugly faces or cloth, cheap or "AI made" | `references/graphics.md` |
 | "higher graphics", a level (low to extreme), settings menu | `references/quality-levels.md` |
 | new world, terrain, level, block world, city | `references/worlds.md` |

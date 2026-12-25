@@ -6,6 +6,7 @@ const W := 5.0
 const H := 2.9
 const D := 5.6
 var good := false
+var baked := false   # light for a bake: no screen-space or live bounce, no fake fill lamp
 var rng := RandomNumberGenerator.new()
 
 
@@ -77,8 +78,8 @@ func _light_after() -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 0.5
 	env.ssao_intensity = 3.0
-	env.ssil_enabled = true
-	env.sdfgi_enabled = true
+	env.ssil_enabled = not baked
+	env.sdfgi_enabled = not baked
 	env.sdfgi_min_cell_size = 0.08
 	env.sdfgi_energy = 1.2
 	env.glow_enabled = true
@@ -100,6 +101,15 @@ func _light_after() -> void:
 	lamp.shadow_enabled = true
 	lamp.light_size = 0.05
 	add_child(lamp)
+	if baked:
+		var probe := ReflectionProbe.new()
+		probe.position = Vector3(0, H / 2, -0.2)
+		probe.size = Vector3(W + 0.1, H + 0.1, D + 0.1)
+		probe.box_projection = true
+		probe.interior = true
+		probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+		add_child(probe)
+		return
 	var sky_fill := OmniLight3D.new()
 	sky_fill.position = Vector3(-2.0, 1.7, 0.3)
 	sky_fill.light_color = Color(0.6, 0.72, 1.0)

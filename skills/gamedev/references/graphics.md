@@ -1,6 +1,6 @@
 # Graphics and world detail
 
-Contents: symptoms, light, materials, shapes, nature, water and weather, people, post-processing, dressing, check.
+Contents: symptoms, light, baked or live, materials, shapes, nature, water and weather, people, post-processing, dressing, check.
 Bold words are the terms to search for together with the engine name.
 For sprites, tiles and pixel art read `graphics-2d.md` instead.
 
@@ -23,7 +23,7 @@ For sprites, tiles and pixel art read `graphics-2d.md` instead.
 Light carries most of realism. Work on it before textures.
 
 - **Physically based units**, one **key light** per view, a warm and a cool side, dark corners allowed. Every bright area needs a visible source.
-- **Global illumination**: **lightmaps** for static scenes; **adaptive probe volumes** or **light probes** for moving things; **reflection probes** with **box projection** in rooms; screen-space or ray traced GI only on strong hardware.
+- **Global illumination**: decide baked or live first, see below. **Adaptive probe volumes** or **light probes** for moving things, **reflection probes** with **box projection** in rooms.
 - **Soft shadows**: **PCF** cheap, **PCSS** when the blur has to grow with distance. **Cascaded shadow maps** for sun and moon. Tune **depth bias / normal bias** per light: too low makes stripes, too high detaches the shadow.
 - **Ambient occlusion**: **GTAO** or **HBAO**, half size outdoors; full size indoors when half size leaves teeth on edges. It should darken ambient light only, not direct light.
 - What the player holds needs its own share of the shadow map: a short **first cascade** (1-2 m), **contact shadows**, and a sun with a real **angular size** (about 0.5 degrees), so that shadows are sharp at the touch and soft further away (**contact hardening**, **penumbra**).
@@ -32,6 +32,36 @@ Light carries most of realism. Work on it before textures.
 - **Light cookies** for torches and window patterns, **IES profiles** for lamps, slight flicker for flames.
 - Night: readable shapes come from cool ambient light, rim light and silhouettes, not from raising exposure. Fast automatic exposure looks like a flash; limit its range and speed.
 - **Emissive** surfaces need a real light next to them and **bloom** with a high threshold.
+
+## Baked or live
+
+Bounced light is most of what makes a room look real. Baked, it is worked out once with many rays and then costs about one texture read. Live, it is rougher and paid in every frame. Baking is not the cheap look: for a room that does not change it is usually **both the better and the faster one**.
+
+| The scene | Bounced light |
+|---|---|
+| room, corridor, shop, menu background: fixed walls and lamps | **baked, at every level from low to extreme** |
+| fixed room, but a lamp can be switched or a door opened | baked for the rest; that one lamp live without bounce, or one map per state |
+| fixed level with moving people and props | baked, plus **probes** for what moves |
+| day and night cycle, walls that break, rooms the player builds or that are generated while playing | live: SDFGI, VoxelGI, Lumen, screen-space or ray traced |
+| large open land | live or probes; bake only the interiors |
+
+If the project does not say whether light changes, look for a day cycle, light switches and destruction in the code. Nothing found: treat it as fixed and say so in the report.
+
+How to bake, in every engine:
+
+1. **Second UV set (UV2)** without overlap for each fixed mesh. Without it nothing is baked.
+2. Mark fixed things as **static**. Leave out leaves, glass and everything that moves.
+3. **Sun: direct light live, bounce baked** (sharp shadows). **Fixed lamps: fully baked.** Give lamps a real size, or their baked shadows are hard. A moving thing throws **no shadow** from a fully baked lamp onto baked walls: keep the direct light live for the one or two lamps where that shows.
+4. **Remove the fakes**: fill lamps, high ambient, screen-space bounce. They were there to imitate what the bake now does, and would count twice.
+5. A **reflection probe** in each room. A lightmap gives no reflections.
+6. **Probes** where people and props move.
+7. Bake a quick low-quality one first, look for **leaks** at wall joints, **seams** and dark spots, then the final one.
+8. **Bake again after every change** of a wall, lamp or colour. An old bake shows the shadow of a chair that is gone.
+9. Report the bake time and the size of the map files next to the frame time.
+
+Engine steps: Godot, Unity and Unreal notes in `references/optimization.md`. Start values: "Static room" in `references/recipes.md`.
+
+When two results are compared, say whether each one is baked or live. A baked room is allowed to win; that is why it is baked.
 
 ## Materials
 
