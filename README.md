@@ -2,7 +2,30 @@
 
 <h1 align="center">gamedev</h1>
 
-A Claude Code skill that improves how a game looks, moves, plays and runs. Claude looks at the real build, changes one thing at a time, and proves each change with pictures from fixed cameras, frame times and triangle counts.
+## What is this?
+
+**gamedev is a skill for [Claude Code](https://claude.com/claude-code) that helps you make your game better.** A skill is a folder of instructions that Claude reads when your request fits. This one teaches it how to work on games: what makes a scene look flat, why a reload feels stiff, where the frame time goes, and what to do about each.
+
+You say what bothers you in plain words, for example "my forest looks cheap", "the reload looks stiff" or "I only get 40 fps". Claude then:
+
+1. runs your game and takes pictures from fixed cameras,
+2. names what is wrong,
+3. changes one thing at a time,
+4. shows you before and after, with frame times and triangle counts,
+5. makes it run faster again if the new look costs too much.
+
+| It helps with | Examples |
+|---|---|
+| Graphics | light, shadows, fog, materials, water, forests, 2D and pixel art |
+| Objects and worlds | weapons, hands, props, levels, open worlds, block worlds |
+| Animation | reloads, recoil, walking, weight and timing |
+| Gameplay | game feel, combat, puzzles, level design, menus |
+| Sound | finding free real recordings, timing, mixing |
+| Speed | GPU, CPU, memory, loading, graphics settings, upscalers |
+
+It is for games only. It works on a game you already have and can also help to start a new scene. It is written for Unity, Godot, Unreal and own engines, and tested in Godot and Unity.
+
+## What you get
 
 - **Four graphics levels:** low, mid, high, extreme, with budgets for each.
 - **Optimization is part of every job:** do we need this many triangles for this resolution, what is drawn but never seen, which frames are not needed.
