@@ -22,3 +22,11 @@ demo/*.scn
 demo/*.lmbake
 demo/*.exr
 demo/*.exr.import
+demo/room/src/
+demo/room/dyed/
+demo/room/*.blend*
+demo/room/*.npy
+demo/room/*.glb
+demo/room/*.exr
+demo/room/room.json
+demo/room/light_view.jpg

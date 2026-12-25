@@ -58,6 +58,7 @@ For a room whose walls and lamps do not change. Godot 4, **starting point**: the
 | volumetric fog | off, unless the sun rays are wanted; it stays a live cost |
 | exposure | set it **after** the bake |
 
+- No graphics card for the bake: **Blender Cycles on the processor** does the same work (`pip install bpy`). Tested on two cores: a room of 450 k triangles, one 2048 map, 48 samples and a denoiser took 14 minutes. Join the room, give it a second UV set, bake diffuse light **without colour**, once for indirect light and once for direct light with the sun hidden, add both, and multiply by the albedo in the shader. Dense small props (plants, dishes, books) take one light value per vertex in place of a map.
 - The colour of walls and floor tints everything through the bounces. If the whole room turns orange or red, take saturation out of the wall and the lamp before touching the grading.
 - Too dark: more bounces or a paler wall first, then exposure. No new fill lamp.
 - Window light too weak: the sky lights the room through the opening; raise the sky energy of the bake.

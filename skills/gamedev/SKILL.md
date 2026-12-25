@@ -29,6 +29,7 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 4. **Change one thing.** Keep a switch or the old build so both can be compared.
 5. **Prove it.** Same cameras, before and after; frame time in ms at the same places, and the bake time if light was baked. No gain: remove the change and write down that it failed.
 6. **Optimize.** Always, also after pure graphics work: run the pass in `references/optimization.md` and report triangles, draw calls and ms before and after.
+   Then look at the picture once more with the **hard eye** list in `references/graphics.md`, as someone who wants to find a fault. Fix what it finds before showing the result.
 7. **Regression round.** Play through or run the tests; look for new faults next to the change (floating objects, clipping, blocked paths, unreadable text).
 8. **Log** the decision, the reason and the measured number in the decision file of the project.
 
@@ -66,6 +67,7 @@ Several complaints: fix wrong things first (bugs, blocked progress), then clarit
 - Ask before changing story, layout or art direction. Lighting, materials and dressing are free.
 - "Optimize without loss" means: remove only work that cannot be seen. Lowering resolution, distance, texture size or an effect is a quality setting, and it belongs in a preset or an option, never silently in the highest one.
 - Tell the user real numbers, also when the gain is small. Promise a range only after a trial.
+- Realistic rooms and props: take a **scanned CC0 model** first and build by code only what cannot be found. See "Scan or build" in `references/objects.md`.
 - Assets: use only files whose licence allows it (CC0, CC-BY with credit, OFL, bought). Never take assets out of other games. Record the source and licence of each file.
 - Sound: real recordings only. Never generate noise, beeps or synthetic clicks as game sounds. If no recording fits, leave it out and say so.
 - Text inside the world (signs, letters, notes) has to look as if a person of that place and time made it: matching hand, paper, wear, spelling and reason to exist.

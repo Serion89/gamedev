@@ -1,6 +1,23 @@
 # Objects, weapons and reference pictures
 
-Contents: reference pictures, reading a reference, hard surface, weapons, hands.
+Contents: scan or build, reference pictures, reading a reference, hard surface, weapons, hands.
+
+## Scan or build
+
+For a **realistic** look, furniture and props from bevelled boxes always look like bevelled boxes. Look for a scan first.
+
+| Take a scan (CC0) | Build by code |
+|---|---|
+| furniture, plants, vases, dishes, fruit, frames, baskets, rocks, trees | walls, floor, ceiling, beams, skirting, windows, doors |
+| cloth surfaces, floors, plaster as texture sets | curtains, rugs, cables, books in numbers, paper, lamp shades |
+
+- Sources: **Poly Haven** (models, textures, skies) and **ambientCG**, both CC0. If the site cannot be reached, search GitHub for a CC0 copy, check that it names the source and licence of each file, and pin the commit.
+- Stylised, low poly, voxel and pixel games: do not mix scans in. Build in the style of the game.
+- **Measure every scan** after loading: size in metres, where the front points, where the origin is, triangle count. Scale it to a real size (a chair of 1.26 m is too tall).
+- One texture density for all: 2k for what stands near, 1k for the rest. Above about 20 k triangles for a small prop: reduce it or make a LOD.
+- Tie them together: a common palette, similar wear, one light. Change tint and saturation of the scans before adding more of them.
+- Parts of a set can be used one by one (one cup, one pillow, a single book).
+- Write each file with source and licence into the credits.
 
 ## Reference pictures
 

@@ -1,6 +1,6 @@
 # Graphics and world detail
 
-Contents: symptoms, light, baked or live, materials, shapes, nature, water and weather, people, post-processing, dressing, check.
+Contents: symptoms, light, baked or live, materials, shapes, nature, water and weather, people, post-processing, dressing, check, hard eye.
 Bold words are the terms to search for together with the engine name.
 For sprites, tiles and pixel art read `graphics-2d.md` instead.
 
@@ -57,7 +57,9 @@ How to bake, in every engine:
 6. **Probes** where people and props move.
 7. Bake a quick low-quality one first, look for **leaks** at wall joints, **seams** and dark spots, then the final one.
 8. **Bake again after every change** of a wall, lamp or colour. An old bake shows the shadow of a chair that is gone.
-9. Report the bake time and the size of the map files next to the frame time.
+9. White dots along thin edges: **MSAA** reads the map beside the edge. Use supersampling or a temporal method in place of MSAA, wider gaps between the islands of UV2, and do not let the denoiser smear one island into the next.
+10. Cloth, lamp shades and leaves are seen from both sides: draw them two-sided, and count the light that comes through.
+11. Report the bake time and the size of the map files next to the frame time.
 
 Engine steps: Godot, Unity and Unreal notes in `references/optimization.md`. Start values: "Static room" in `references/recipes.md`.
 
@@ -116,3 +118,23 @@ Ask who lives here, what they did an hour ago, and what time and weather did to 
 ## Check
 
 Photograph from eye height, not from a flying camera: each room from its doors, each path in both directions, day and night, near a wall, under a lamp, and with the torch. Look for floating, clipping, stretched, mirrored text, missing back faces, light leaks, two suns or moons, and shadow stripes.
+
+## Hard eye
+
+Read this list against the finished picture. One yes is work left to do.
+
+| Fault | How to see it | First fix |
+|---|---|---|
+| orange cast over everything | take a thing that should be white (paper, ceiling, cup) and read its colour: red far above blue means a cast | paler wall and lamp colour; daylight from a window stays neutral or cool |
+| crushed colour | floor or wood glows red or yellow, no grain left | less saturation in the texture tint, not in the grading |
+| blown-out sun patch | the floor pattern inside the patch is gone | less sun or exposure, more sky light, so that both fit |
+| black holes | shapes under tables and in shelves cannot be read | more bounce or paler walls; no fill lamp |
+| wrong scale | door 2.0-2.1 m, table 0.72-0.78, seat 0.42-0.48, sideboard 0.75-0.9, books 0.18-0.30, ceiling 2.4-2.9 | correct the size; scans can be off too, so measure each one |
+| wrong material for the place | outdoor decking as a parlour floor, concrete as plaster | read what the texture is a photo of |
+| plastic wood | even shine, no roughness change | real roughness map, less specular |
+| visible tiling | the same knot or stain twice in view | larger tile, turn, offset, second texture |
+| floating or sunk furniture | no contact shadow, legs above the rug | set it on the surface below, look at it from floor height |
+| light leaks | bright lines where walls meet | thick blockers behind the walls, no gaps |
+| **everything too neat** | chairs square to the table, books in one height, nothing in use | turn a chair as if someone got up, lean books, open one, a cup beside it, a cable to the lamp, a slightly turned rug |
+| nothing outside | the window shows one flat colour | a garden or street photo sky, brighter than the room, sun from the same side as in the room |
+| painted wood turned black | metal set to 1 or read from the wrong channel | metal 0 for wood, cloth, clay and paint
