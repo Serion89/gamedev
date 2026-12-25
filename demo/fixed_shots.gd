@@ -40,6 +40,11 @@ func _run(file: String, out: String) -> void:
 		push_error("fixed_shots: cannot read " + file)
 		get_tree().quit(1)
 		return
+	for key in plan:
+		if key not in ["shots", "warmup_frames", "timed_frames"]:
+			push_error("fixed_shots: unknown key " + key)
+			get_tree().quit(1)
+			return
 	DirAccess.make_dir_recursive_absolute(out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0

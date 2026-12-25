@@ -1,6 +1,6 @@
 ---
 name: gamedev
-description: Raises the quality of a game - graphics, lighting, materials, world detail, 2D and pixel art, animation, art direction and graphic design, game feel, combat, balance, mobile touch, level and puzzle design, sound, UI, and frame rate, GPU, CPU, memory and loading optimization without visible loss. Holds the searchable keywords for each area. Use when the user says a game looks blocky, flat, plastic, empty, cheap or "AI made", plays boring, is only talking and reading, stutters, has low fps, overheats the GPU, needs a low-end preset, or asks to polish, enhance, refine or optimize a game. Works for Unity, Unreal, Godot and own engines. Also use when building a new world, level, object or weapon for a game, for low, mid, high or extreme graphics levels, and for DLSS, FSR, XeSS or a graphics settings menu.
+description: Improves how a game looks, moves, sounds, plays and runs - lighting, materials, worlds, weapons, 2D and pixel art, animation, game feel, level and puzzle design, sound, game UI, and fps, GPU, CPU, memory and loading. Use when the user says a game looks blocky, flat, plastic, empty, cheap or "AI made", feels stiff or floaty, plays boring, stutters, has low fps or overheats the GPU, or asks to polish, enhance or optimize a game. Also for building a new world, level, object or weapon, for graphics levels (low to extreme), a graphics settings menu, and DLSS, FSR or XeSS. Unity, Unreal, Godot and own engines. Not for plain gameplay code, bug fixes, engine installation, build errors or non-game apps.
 ---
 
 # Gamedev
@@ -23,7 +23,7 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 ## Loop
 
 1. **See it.** Run the real build and take pictures from fixed cameras, or play the part. Never judge from code alone. If the game cannot run here, ask the user for screenshots or a clip and for frame times; without them, mark every result **unverified**.
-2. **Name the fault** in plain words ("the wall has one flat colour", "the player only presses E"), then find the matching technique in the reference file.
+2. **Name the fault** in plain words ("the wall has one flat colour", "the player only presses E"), then find the matching technique in the reference file. If `references/recipes.md` has the complaint, start from its values.
 3. **Pick the smallest change with the largest effect.** Order for looks: light, then materials, then shapes, then dressing, then post-processing. Order for speed: measure, then the largest cost first.
 4. **Change one thing.** Keep a switch or the old build so both can be compared.
 5. **Prove it.** Same cameras, before and after; frame time in ms at the same places. No gain: remove the change and write down that it failed.
@@ -40,12 +40,13 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 | Unreal | `BugItGo` and `HighResShot`, see Unreal notes in `references/optimization.md` |
 | own engine | add a command-line switch that sets the camera and saves a PNG |
 
-Usage is at the top of each script. Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
+Usage is at the top of each script; one `shots.json` has the same keys in Unity and Godot (positions differ: Unity looks along +Z, Godot along -Z). Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
 
 ## Which reference to read
 
 | Complaint or request | Read |
 |---|---|
+| exact start values for a common complaint (flat outdoor scene, sun rays, room, weapon, lake, slow forest, reload, jump, pixel art) | `references/recipes.md`, with the reference of that area |
 | blocky, flat, plastic, empty, unrealistic, bad light, ugly faces or cloth, cheap or "AI made" | `references/graphics.md` |
 | "higher graphics", a level (low to extreme), settings menu | `references/quality-levels.md` |
 | new world, terrain, level, block world, city | `references/worlds.md` |

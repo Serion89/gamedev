@@ -151,11 +151,3 @@ Forest lake with a pistol in view, Unity HDRP, 1600x900, RTX 4060 Laptop, 8.2 M 
 | contact shadows, ambient occlusion, reflections | under 0.2 ms each |
 
 What was then done: sun shadow map 4096 to 2048 per cascade, saved 16.8 ms. Fog quality high to medium, 7.5 ms alone. Both together: 18.2 ms per frame, no visible loss. The same scene in Godot: 13.0 ms. Coarser trees in the mirror saved 0.1 ms and thinned the reflection: dropped. The savings overlap, so they do not add up.
-
-## More terms
-
-- GPU: **early-Z**, **GPU timestamps**, **bindless**, **indirect drawing**, **async compute**, **shader variant stripping**, **checkerboard rendering**, **half-resolution particles**, **HLOD**, **billboard clouds**.
-- CPU: **ECS**, **cache locality**, **command buffers**, **spatial hashing**, **octree / BVH**, **tick rate**, **animation update rate**, **significance manager**.
-- Memory and load: **asset bundles / addressables**, **level streaming**, **texture atlas**, **mesh compression**, **Oodle / LZ4 / zstd**, **memory snapshot**.
-- Network: **client prediction**, **server reconciliation**, **entity interpolation**, **lag compensation**, **delta compression**, **interest management**.
-- Mobile: **tile-based GPU**, **thermal throttling**, **render scale**, **load/store actions**, **overdraw on UI**.

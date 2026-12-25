@@ -4,7 +4,8 @@
     python compare.py shots/before shots/after shots/compare
 
 Pairs PNG files by name. If both folders hold timings.csv (written by the
-capture scripts), the frame time goes into the label. Needs Pillow.
+capture scripts), the frame time goes into the label, and triangles and draw
+calls are printed. Needs Pillow.
 """
 import argparse
 import csv
@@ -21,7 +22,7 @@ def timings(folder):
     if not path.is_file():
         return {}
     with path.open(newline="", encoding="utf-8") as f:
-        return {row["name"]: float(row["median_ms"]) for row in csv.DictReader(f)}
+        return {row["name"]: row for row in csv.DictReader(f)}
 
 
 def main():
@@ -41,7 +42,7 @@ def main():
         sys.exit("no PNG pairs with the same name")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    ms_before, ms_after = timings(args.before), timings(args.after)
+    rows_before, rows_after = timings(args.before), timings(args.after)
     font = ImageFont.load_default(size=24)
 
     for name in names:
@@ -65,16 +66,20 @@ def main():
             places = [(0, 0), (w + GAP, 0)]
         draw = ImageDraw.Draw(sheet)
         stem = Path(name).stem
-        for image, label, ms, (x, y) in zip((a, b), ("before", "after"), (ms_before, ms_after), places):
+        for image, label, rows, (x, y) in zip((a, b), ("before", "after"), (rows_before, rows_after), places):
             sheet.paste(image, (x, y + BAR))
-            if stem in ms:
-                label += f"   {ms[stem]:.2f} ms"
+            if stem in rows:
+                label += f"   {float(rows[stem]['median_ms']):.2f} ms"
             draw.text((x + 12, y + 6), label, fill="white", font=font)
         sheet.save(args.out / name)
 
         line = f"{name}: mean diff {mean:.2f}/255, {changed:.1f} % of pixels changed"
-        if stem in ms_before and stem in ms_after:
-            line += f", {ms_before[stem]:.2f} -> {ms_after[stem]:.2f} ms"
+        if stem in rows_before and stem in rows_after:
+            old, new = rows_before[stem], rows_after[stem]
+            line += f", {float(old['median_ms']):.2f} -> {float(new['median_ms']):.2f} ms"
+            for key in ("triangles", "draw_calls"):
+                if int(old.get(key) or 0) and int(new.get(key) or 0):
+                    line += f", {int(old[key]):,} -> {int(new[key]):,} {key.replace('_', ' ')}"
         print(line)
 
 

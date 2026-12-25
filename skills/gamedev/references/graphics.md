@@ -86,11 +86,3 @@ Ask who lives here, what they did an hour ago, and what time and weather did to 
 ## Check
 
 Photograph from eye height, not from a flying camera: each room from its doors, each path in both directions, day and night, near a wall, under a lamp, and with the torch. Look for floating, clipping, stretched, mirrored text, missing back faces, light leaks, two suns or moons, and shadow stripes.
-
-## More terms
-
-- Light: **three-point lighting**, **golden hour**, **HDRI sky lighting**, **area lights**, **light linking**, **contact-hardening shadows**, **screen-space shadows**, **capsule shadows**, **caustics**.
-- Surfaces: **material instancing**, **vertex colour blending**, **height blending**, **edge wear**, **grunge maps**, **parallax interior mapping**, **virtual texturing**.
-- Image: **temporal stability**, **physically based bloom**, **auto exposure limits**, **screen-space indirect lighting**, **screen-space reflections**, **LUT grading**.
-- Effects: **particle systems**, **soft particles**, **flipbook VFX**, **GPU particles**, **trails and ribbons**, **dust motes**, **pollen**, **heat haze**.
-- Forest: **canopy gaps**, **forest floor litter**, **ferns**, **dead wood**, **moss by world-up mask**, **shore pebbles**, **wet edge**, **treeline silhouette**, **morning mist**.

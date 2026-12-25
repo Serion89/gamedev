@@ -84,8 +84,9 @@ func apply() -> void:
 	view.positional_shadow_atlas_size = options["shadow_size"]
 	RenderingServer.directional_soft_shadow_filter_set_quality(options["shadow_filter"])
 	RenderingServer.positional_soft_shadow_filter_set_quality(options["shadow_filter"])
-	Engine.max_fps = frame_limit
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	if not _capturing():  # fixed_shots.gd needs both off, or the timings only show the monitor
+		Engine.max_fps = frame_limit
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
 		var env: Environment = node.environment
 		if env == null:
@@ -99,6 +100,13 @@ func apply() -> void:
 			# never switch on what the scene was not designed for
 			env.set(keys[k], options[k] and _authored[env][k])
 	changed.emit()
+
+
+func _capturing() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			return true
+	return false
 
 
 func _store() -> void:

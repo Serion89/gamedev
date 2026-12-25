@@ -4,7 +4,8 @@
 //   Game.exe -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 ^
 //            -shots C:\path\shots.json -shotsOut C:\path\shots\before
 //
-// shots.json: {"shots":[{"name":"door","pos":[0,1.7,-4],"rot":[0,0,0],"fov":60}]}
+// shots.json: {"shots":[{"name":"door","pos":[0,1.7,-4],"rot":[0,0,0],"fov":60}],
+//              "warmup_frames":120, "timed_frames":300}   (same keys as the Godot script)
 // Run with a window: -batchmode or -nographics give no picture.
 // Needs the built-in "Screen Capture" module (Package Manager).
 using System;
@@ -12,12 +13,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Unity.Profiling;
 using UnityEngine;
 
 public class FixedShots : MonoBehaviour
 {
     [Serializable] class Shot { public string name; public float[] pos; public float[] rot; public float fov; }
-    [Serializable] class Plan { public Shot[] shots; public int warmupFrames; public int timedFrames; }
+    [Serializable] class Plan { public Shot[] shots; public int warmup_frames; public int timed_frames; }
 
     Plan plan;
     string outDir;
@@ -66,9 +68,12 @@ public class FixedShots : MonoBehaviour
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         Application.runInBackground = true;
-        var rows = new List<string> { "name,median_ms,worst_ms" };
-        var warmup = plan.warmupFrames > 0 ? plan.warmupFrames : 120;
-        var timed = plan.timedFrames > 0 ? plan.timedFrames : 300;
+        var rows = new List<string> { "name,median_ms,worst_ms,triangles,draw_calls" };
+        using var triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+        using var drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+        if (!triangles.Valid || !drawCalls.Valid) Debug.LogWarning("FixedShots: render counters missing, triangles and draw calls will be 0");
+        var warmup = plan.warmup_frames > 0 ? plan.warmup_frames : 120;
+        var timed = plan.timed_frames > 0 ? plan.timed_frames : 300;
 
         foreach (var shot in plan.shots)
         {
@@ -77,8 +82,8 @@ public class FixedShots : MonoBehaviour
             var ms = new float[timed];
             for (var i = 0; i < timed; i++) { yield return null; ms[i] = Time.unscaledDeltaTime * 1000f; }
             Array.Sort(ms);
-            rows.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1:F3},{2:F3}",
-                shot.name, ms[timed / 2], ms[timed - 1]));
+            rows.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1:F3},{2:F3},{3},{4}",
+                shot.name, ms[timed / 2], ms[timed - 1], triangles.LastValue, drawCalls.LastValue));
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, shot.name + ".png"));
             for (var i = 0; i < 5; i++) yield return null;
         }

@@ -20,7 +20,7 @@ Read the machine first (GPU, video memory, CPU, screen; on Windows `nvidia-smi` 
 | Fog | distance fog | height fog | volumetric | volumetric, high resolution, all lights |
 | Plants | 30 %, short range | 65 % | 100 % | 150 %, wind on all, long range |
 | Materials | albedo, normal | + roughness, AO | + detail maps, parallax, wetness | + layered, subsurface, clear coat, displacement |
-| Anti-aliasing | FXAA | MSAA 2x or TAA | TAA or upscaler at quality | DLAA, native AA or supersampling |
+| Anti-aliasing | FXAA | MSAA 2x or TAA | TAA, upscaler at quality, or MSAA 2x + FXAA (the Godot preset) | DLAA, native AA or supersampling |
 | Post | tonemap | + bloom, grading | + depth of field, motion blur option | + physical camera, lens effects as events |
 
 ## Detail by distance
