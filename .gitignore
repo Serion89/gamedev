@@ -1,0 +1,18 @@
+.godot/
+__pycache__/
+*.uid
+# built from bench/source
+raw/
+pack/
+bench/unity/Library/
+bench/unity/Logs/
+bench/unity/Temp/
+bench/unity/UserSettings/
+bench/unity/ProjectSettings/
+bench/unity/Player/
+bench/unity/Assets/Pack/
+bench/unity/Assets/Prefabs/
+bench/unity/Assets/Built.asset
+bench/unity/Assets/HDRP.asset
+bench/unity/Assets/Hero.unity
+*.meta

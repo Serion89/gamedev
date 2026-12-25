@@ -1,0 +1,77 @@
+---
+name: gamedev
+description: Raises the quality of a game - graphics, lighting, materials, world detail, 2D and pixel art, animation, art direction and graphic design, game feel, combat, balance, mobile touch, level and puzzle design, sound, UI, and frame rate, GPU, CPU, memory and loading optimization without visible loss. Holds the searchable keywords for each area. Use when the user says a game looks blocky, flat, plastic, empty, cheap or "AI made", plays boring, is only talking and reading, stutters, has low fps, overheats the GPU, needs a low-end preset, or asks to polish, enhance, refine or optimize a game. Works for Unity, Unreal, Godot and own engines. Also use when building a new world, level, object or weapon for a game, for low, mid, high or extreme graphics levels, and for DLSS, FSR, XeSS or a graphics settings menu.
+---
+
+# Gamedev
+
+Improve what is there. Keep the design, story and layout unless the user asks for a change.
+
+## Ask only what matters
+
+Read the project, the request and the machine first. Ask only when the answer changes the work and cannot be found there: at most three questions, once, with choices.
+
+| Request | Ask |
+|---|---|
+| improve something that exists | nothing; start. Only if two readings lead to different work, ask that one thing |
+| "build me a world / level" | kind (open world, FPS level, block world, dungeon, other), graphics level (low, mid, high, extreme), target machine if it is not this one |
+| "make a gun / car / room" | style (realistic, stylised) and a reference picture, if neither is clear |
+| the user is unhappy with a result | which part is wrong, and a reference picture of how it should look. Do not guess a second time |
+
+With a reference picture: follow `references/objects.md`, and compare side by side before showing the result.
+
+## Loop
+
+1. **See it.** Run the real build and take pictures from fixed cameras, or play the part. Never judge from code alone. If the game cannot run here, ask the user for screenshots or a clip and for frame times; without them, mark every result **unverified**.
+2. **Name the fault** in plain words ("the wall has one flat colour", "the player only presses E"), then find the matching technique in the reference file.
+3. **Pick the smallest change with the largest effect.** Order for looks: light, then materials, then shapes, then dressing, then post-processing. Order for speed: measure, then the largest cost first.
+4. **Change one thing.** Keep a switch or the old build so both can be compared.
+5. **Prove it.** Same cameras, before and after; frame time in ms at the same places. No gain: remove the change and write down that it failed.
+6. **Optimize.** Always, also after pure graphics work: run the pass in `references/optimization.md` and report triangles, draw calls and ms before and after.
+7. **Regression round.** Play through or run the tests; look for new faults next to the change (floating objects, clipping, blocked paths, unreadable text).
+8. **Log** the decision, the reason and the measured number in the decision file of the project.
+
+## Capture and compare
+
+| Engine | Fixed cameras |
+|---|---|
+| Unity | `scripts/unity/FixedShots.cs` |
+| Godot 4 | `scripts/godot/fixed_shots.gd` |
+| Unreal | `BugItGo` and `HighResShot`, see Unreal notes in `references/optimization.md` |
+| own engine | add a command-line switch that sets the camera and saves a PNG |
+
+Usage is at the top of each script. Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
+
+## Which reference to read
+
+| Complaint or request | Read |
+|---|---|
+| blocky, flat, plastic, empty, unrealistic, bad light, ugly faces or cloth, cheap or "AI made" | `references/graphics.md` |
+| "higher graphics", a level (low to extreme), settings menu | `references/quality-levels.md` |
+| new world, terrain, level, block world, city | `references/worlds.md` |
+| object, weapon, hands, work from a reference picture | `references/objects.md` |
+| sprites, tiles, pixel art, any 2D look | `references/graphics-2d.md` |
+| stiff or floaty motion, reload, attack, walk, idle | `references/animation.md` |
+| mixed style, weak colour or composition, ugly menus, HUD, fonts | `references/art-direction.md` |
+| boring, confusing, only reading, no goal, bad puzzles, weak horror, weak combat, unfair difficulty, bad touch controls, poor UI | `references/design.md` |
+| no sound, cheap or wrong sound, ambience, weapon and step sounds, mix | `references/sound.md` |
+| low fps, stutter, heat, memory, long loading, big build, low-end support | `references/optimization.md` |
+
+Several complaints: fix wrong things first (bugs, blocked progress), then clarity, then looks, then speed. Measure speed again after the looks are done.
+
+## Rules
+
+- Ask before changing story, layout or art direction. Lighting, materials and dressing are free.
+- "Optimize without loss" means: remove only work that cannot be seen. Lowering resolution, distance, texture size or an effect is a quality setting, and it belongs in a preset or an option, never silently in the highest one.
+- Tell the user real numbers, also when the gain is small. Promise a range only after a trial.
+- Assets: use only files whose licence allows it (CC0, CC-BY with credit, OFL, bought). Never take assets out of other games. Record the source and licence of each file.
+- Sound: real recordings only. Never generate noise, beeps or synthetic clicks as game sounds. If no recording fits, leave it out and say so.
+- Text inside the world (signs, letters, notes) has to look as if a person of that place and time made it: matching hand, paper, wear, spelling and reason to exist.
+- Do not stack effects to hide weak basics. Bloom, grain and fog over flat materials look worse.
+- Look up engine calls in the documentation of the installed version; render pipeline APIs change often.
+
+## Report
+
+Give: what was wrong, what changed, picture or number before and after, what was tried and dropped, what still needs a human (sound, feel, taste).
+
+Be honest: never call a result the best possible or fully optimised. Say what was not checked (other hardware, long play, other scenes) and where more could be gained. If the look is not what the user had in mind, ask for a reference picture of that style.

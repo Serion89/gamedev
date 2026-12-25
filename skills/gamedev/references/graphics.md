@@ -1,0 +1,96 @@
+# Graphics and world detail
+
+Contents: symptoms, light, materials, shapes, nature, water and weather, people, post-processing, dressing, check.
+Bold words are the terms to search for together with the engine name.
+For sprites, tiles and pixel art read `graphics-2d.md` instead.
+
+## Symptom to technique
+
+| Looks | Usual cause | First try |
+|---|---|---|
+| blocky | hard 90 degree edges, one plane per wall | **bevel** with **weighted normals**, trims, real parts (hinges, rivets, frames), broken silhouette |
+| plastic | even roughness, too smooth, wrong metalness | **roughness variation**, **detail normal map**, correct **PBR** values, less specular on dry matter |
+| flat | one ambient colour, no contact shadow | **bounced light (global illumination)**, **GTAO**, **contact shadows**, fewer fill lamps |
+| repeated | tiling texture | **macro variation**, **stochastic / hex tiling**, **decals**, vertex paint, second material blended by height |
+| stretched | bad UVs on generated shapes | **triplanar mapping**, constant **texel density**, grain along the longer side of a piece |
+| floating | no contact, wrong height | snap by raycast, sink by a few cm, contact shadow, dirt or grass at the foot |
+| empty | large surface without a story | dressing in three sizes: large, medium, small; see below |
+| cheap, "AI made" | default material and sky, one even light, mixed styles, same spacing and size everywhere, effects over weak basics | one art rule sheet (palette, texel density, wear), a real **key light**, remove unneeded effects, group and vary props with a reason |
+| noisy, crawling | thin geometry, sharp specular | **LOD**, **specular anti-aliasing**, mipmaps, **alpha-to-coverage**, temporal anti-aliasing |
+
+## Light
+
+Light carries most of realism. Work on it before textures.
+
+- **Physically based units**, one **key light** per view, a warm and a cool side, dark corners allowed. Every bright area needs a visible source.
+- **Global illumination**: **lightmaps** for static scenes; **adaptive probe volumes** or **light probes** for moving things; **reflection probes** with **box projection** in rooms; screen-space or ray traced GI only on strong hardware.
+- **Soft shadows**: **PCF** cheap, **PCSS** when the blur has to grow with distance. **Cascaded shadow maps** for sun and moon. Tune **depth bias / normal bias** per light: too low makes stripes, too high detaches the shadow.
+- **Ambient occlusion**: **GTAO** or **HBAO**, half size outdoors; full size indoors when half size leaves teeth on edges. It should darken ambient light only, not direct light.
+- What the player holds needs its own share of the shadow map: a short **first cascade** (1-2 m), **contact shadows**, and a sun with a real **angular size** (about 0.5 degrees), so that shadows are sharp at the touch and soft further away (**contact hardening**, **penumbra**).
+- **Sun rays** need three things: thin fog, a low sun from the side or front, and gaps in something that blocks it (**crepuscular rays**, **god rays**, **dappled light**, **gobo**, **shadow-only blockers**). Fog alone gives a grey veil. When the fog grid is too coarse, add **light shaft cards**: soft additive planes along the sun direction.
+- **Volumetric lighting / fog**, **light shafts**, **height fog**, **aerial perspective** for depth. Keep it thin: distance has to separate into layers, not into grey.
+- **Light cookies** for torches and window patterns, **IES profiles** for lamps, slight flicker for flames.
+- Night: readable shapes come from cool ambient light, rim light and silhouettes, not from raising exposure. Fast automatic exposure looks like a flash; limit its range and speed.
+- **Emissive** surfaces need a real light next to them and **bloom** with a high threshold.
+
+## Materials
+
+- **PBR**: albedo without baked shadow, roughness as the main carrier of character, metal only 0 or 1 apart from dirt and rust, **AO map**, normal map from the same source.
+- **Parallax occlusion mapping** for stone, brick and boards; **tessellation / displacement** for near ground. POM fails on silhouettes, so give edges real geometry.
+- **Layered materials**: base, dirt in cavities, wear on edges (**curvature mask**), dust on top (**world-up mask**), damp at the bottom.
+- **Wetness**: darker albedo and lower roughness in low places, puddles by a height mask. Only on materials that hold water.
+- **Subsurface scattering** or **translucency** for skin, leaves, wax, cloth and thin paper. **Anisotropic highlight** for hair and brushed metal. **Clear coat** for lacquer, **sheen** for wool and velvet.
+- **Glass**: **transmission / refraction**, fresnel reflection, dirt at the edges, never pure grey alpha.
+- **Trim sheets** and **atlases** for many small parts with one material.
+
+## Shapes
+
+- Bevel everything a hand could touch. Real thickness for doors, boards, cloth and paper.
+- **Procedural generation**: rules with a **fixed seed**, weights and exceptions. Give new decoration its own random stream, so that older placement does not move.
+- **Modular kit** with variants; turn, scale slightly, break the repetition at eye height.
+- **Silhouette first**: roof lines, sagging beams, uneven stones, bent poles.
+
+## Nature
+
+- **Terrain**: **erosion**, **splat maps** by slope and height, paths that are worn where people walk, stones at the foot of slopes, edges hidden by grass.
+- **Trees**: **space colonisation** or **L-systems / fractal branching**, tapering branches, **leaf cards** cut close to the leaf outline, **alpha-tested** with coverage-preserving mipmaps, normals bent outward for soft crowns, translucency (**backlight**, **transmission**), **wind** with trunk, branch and leaf motion; **impostors** far away.
+- Scanned trees with millions of needle triangles are not usable directly. Replace each twig by a **twig card** cut from the scan's own texture, two crossed cards near, one far, fewer and larger with distance (**stochastic pruning**: remove a share, enlarge the rest). Large single cards at the skyline look like feathers; keep more and smaller ones.
+- **Undergrowth** in clusters, never even noise: **Poisson disk sampling** with density maps, bushes at trunks and walls, none on paths, roads or indoors.
+- Mountains: several layers, less contrast and more blue with distance, skyline with tree tops.
+
+## Water and weather
+
+- Calm lake: dark **scattering colour**, **absorption by depth**, strong fresnel, very low waves. Too blue usually means that the sky is reflected twice, once by the reflection texture and once by the ambient specular.
+- Water: **flow map**, two scrolling normal maps, **depth fade**, **shoreline foam**, **fresnel**, **planar reflection** or **screen-space reflection** plus probe. The surface must lie in a bed and follow its slope.
+- Rain: particles near the camera, splashes only where the sky is open, ripples only while it rains, wet surfaces, sound to match. Mask roofed areas.
+
+## People
+
+- Faces: subsurface skin, eyes with **corneal highlight** and a dark contact line, small asymmetry, blinking and eye darts.
+- Motion: **motion matching** or blended clips, **foot IK**, **look-at IK** with limits and delay, breathing in idle. No snapping when a conversation begins.
+- Cloth with a woven detail normal and patterns that follow the body. Different people: change age, build, hair, posture and wear, not only the shirt colour.
+
+## Post-processing
+
+Last, and small: **ACES or neutral tonemapping**, **colour grading** by one LUT per place, bloom, light **vignette**, **film grain**, short **depth of field** in cutscenes, little **motion blur** with an option to switch it off. **Chromatic aberration** and lens dirt only as an event.
+
+## Dressing
+
+Ask who lives here, what they did an hour ago, and what time and weather did to it (**environmental storytelling**, **set dressing**).
+
+- Three sizes: anchors (stove, cart), helpers (baskets, tools), traces (ash, crumbs, footprints, stains, cables, nails).
+- Groups with overlap and a reason; leave quiet areas so the eye finds the important thing.
+- Use the real object of that country and period; look at reference photographs first. Collect several and copy proportions and wear, not the picture.
+- Nothing may block a path, a door swing or a clickable thing.
+
+## Check
+
+Photograph from eye height, not from a flying camera: each room from its doors, each path in both directions, day and night, near a wall, under a lamp, and with the torch. Look for floating, clipping, stretched, mirrored text, missing back faces, light leaks, two suns or moons, and shadow stripes.
+
+## More terms
+
+- Light: **three-point lighting**, **golden hour**, **HDRI sky lighting**, **area lights**, **light linking**, **contact-hardening shadows**, **screen-space shadows**, **capsule shadows**, **caustics**.
+- Surfaces: **material instancing**, **vertex colour blending**, **height blending**, **edge wear**, **grunge maps**, **parallax interior mapping**, **virtual texturing**.
+- Image: **temporal stability**, **physically based bloom**, **auto exposure limits**, **screen-space indirect lighting**, **screen-space reflections**, **LUT grading**.
+- Effects: **particle systems**, **soft particles**, **flipbook VFX**, **GPU particles**, **trails and ribbons**, **dust motes**, **pollen**, **heat haze**.
+- Forest: **canopy gaps**, **forest floor litter**, **ferns**, **dead wood**, **moss by world-up mask**, **shore pebbles**, **wet edge**, **treeline silhouette**, **morning mist**.
