@@ -5,6 +5,7 @@
     python fetch_refs.py OUTDIR "forest birds" "gravel footsteps" --audio
 
 Searches Openverse with license=cc0,pdm and writes SOURCES.md next to the files.
+Running the same search again keeps the files that are there and adds only new ones.
 The licence label comes from the uploader's page: open the link before shipping
 a file. Logos and brand names in a picture stay protected trademarks.
 """
@@ -29,6 +30,22 @@ def get(url):
         return r.read(LIMIT + 1)
 
 
+def earlier(out, notes, slug):
+    """Highest number used so far for this search, and the pages whose file is still in the folder."""
+    name = re.compile(re.escape(slug) + r"-(\d+)\.\w+")
+    used, pages = [0], set()
+    for path in out.iterdir():
+        if m := name.fullmatch(path.name):
+            used.append(int(m[1]))
+    for line in notes.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 4 and (m := name.fullmatch(cells[0])):
+            used.append(int(m[1]))
+            if (out / cells[0]).exists():
+                pages.add(cells[3])
+    return max(used), pages
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", type=Path)
@@ -51,7 +68,9 @@ def main():
         except urllib.error.HTTPError as e:
             print(f"{query}: search refused ({e.code}); wait a while and run it again")
             continue
-        saved = 0
+        slug = re.sub(r"[^a-z0-9]+", "-", query.lower()).strip("-")
+        last, have = earlier(args.out, notes, slug)
+        saved = kept = 0
         seen = set()
         words = query.lower().split()
         for r in results:
@@ -62,14 +81,16 @@ def main():
             text = " ".join([r.get("title") or ""] + [t["name"] for t in r.get("tags") or []]).lower()
             if not all(w in text for w in words):  # the search is loose, so check title and tags
                 continue
+            if r["foreign_landing_url"] in have:
+                kept += 1
+                continue
             url = r["url"]
             ext = Path(urllib.parse.urlparse(url).path).suffix.lower()
             if args.audio and not ext and r.get("filetype"):
                 ext = "." + r["filetype"]
             if ext not in (SOUNDS if args.audio else PICTURES):
                 continue
-            slug = re.sub(r"[^a-z0-9]+", "-", query.lower()).strip("-")
-            path = args.out / f"{slug}-{saved + 1}{ext}"
+            path = args.out / f"{slug}-{last + saved + 1}{ext}"
             data = b""
             for link in (url, None if args.audio else r.get("thumbnail")):  # the thumbnail is Openverse's own smaller copy
                 try:
@@ -91,7 +112,7 @@ def main():
                 f.write(f"| {path.name} | {r['license']} | {title} | {r['foreign_landing_url']} |\n")
             saved += 1
             time.sleep(1.5)
-        print(f"{query}: {saved} saved")
+        print(f"{query}: {saved} saved" + (f", {kept} already here" if kept else ""))
 
 
 if __name__ == "__main__":
