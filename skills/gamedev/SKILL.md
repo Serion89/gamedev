@@ -38,6 +38,7 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 The frame time is a limit, not only a number in the report.
 
 - **Set it first.** Take the target machine and frame rate from the project or the request. Nothing there: 60 fps, so 16.7 ms, on this machine; for a chosen graphics level the line "Frame time to stay under" in `references/quality-levels.md`. Say which limit was used, do not ask for it.
+- **Two numbers have to fit:** the median stays 10 % under the limit, the slowest 1 % under the limit itself. A median alone hides a stutter. A single hitch can be another program: capture again before blaming the change.
 - **A change that goes over it does not stay as it is.** Optimize the change and measure again. Still over: put in a cheaper version, or take it out. Tell the user both prices, for example "the full version costs 9 ms and breaks the limit, this one costs 3 ms and has no mirror".
 - **Already over it before the first change:** make the game faster first. Until it is under, no change may add time.
 - Only the user can raise the limit. An effect they want anyway goes into a higher level or an option, switched off by default.
@@ -52,7 +53,7 @@ The frame time is a limit, not only a number in the report.
 | Unreal | `BugItGo` and `HighResShot`, see Unreal notes in `references/optimization.md` |
 | own engine | add a command-line switch that sets the camera and saves a PNG |
 
-Usage is at the top of each script; one `shots.json` has the same keys in Unity and Godot (positions differ: Unity looks along +Z, Godot along -Z). Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). With `--limit 16.7` it names every shot that is over the frame limit and ends with exit code 1. Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
+Usage is at the top of each script; one `shots.json` has the same keys in Unity and Godot (positions differ: Unity looks along +Z, Godot along -Z). Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). With `--limit 16.7` it checks both numbers of the frame limit, names every shot that is over and ends with exit code 1. Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
 
 ## Which reference to read
 

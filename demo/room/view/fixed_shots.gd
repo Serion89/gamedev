@@ -6,8 +6,12 @@
 # 3D shot: {"name":"door","pos":[0,1.7,4],"rot":[0,0,0],"fov":60}
 # 2D shot: {"name":"town","pos":[640,360],"zoom":1}
 # File:    {"shots":[...], "warmup_frames":120, "timed_frames":300}
+# Frames are timed until there are timed_frames of them and MIN_SECONDS have passed.
+# timings.csv: slow1_ms is the slowest 1 %, it shows a stutter that the median hides.
 # Do not use --headless: it gives no picture.
 extends Node
+
+const MIN_SECONDS := 3.0  # a fast game draws 300 frames too quickly to show a stutter
 
 var _camera: Node
 var _game_3d: Camera3D  # the game's own camera, noted before ours takes over
@@ -48,7 +52,7 @@ func _run(file: String, out: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	var rows := PackedStringArray(["name,median_ms,worst_ms,triangles,draw_calls"])
+	var rows := PackedStringArray(["name,median_ms,worst_ms,triangles,draw_calls,slow1_ms"])
 	var warmup := int(plan.get("warmup_frames", 120))
 	var timed := int(plan.get("timed_frames", 300))
 	await get_tree().process_frame
@@ -59,16 +63,18 @@ func _run(file: String, out: String) -> void:
 		for i in warmup:
 			await get_tree().process_frame
 		var ms: Array[float] = []
-		var last := Time.get_ticks_usec()
-		for i in timed:
+		var start := Time.get_ticks_usec()
+		var last := start
+		while ms.size() < timed or last - start < MIN_SECONDS * 1e6:
 			await get_tree().process_frame
 			var now := Time.get_ticks_usec()
 			ms.append((now - last) / 1000.0)
 			last = now
 		ms.sort()
-		rows.append("%s,%.3f,%.3f,%d,%d" % [shot["name"], ms[timed / 2], ms[timed - 1],
+		rows.append("%s,%.3f,%.3f,%d,%d,%.3f" % [shot["name"], ms[ms.size() / 2], ms[-1],
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
-				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				_slowest(ms)])
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(out.path_join(shot["name"] + ".png"))
 
@@ -76,6 +82,18 @@ func _run(file: String, out: String) -> void:
 	csv.store_string("\n".join(rows) + "\n")
 	csv.close()
 	get_tree().quit()
+
+
+# 1 % of the measured time is spent in frames that take this long or longer.
+func _slowest(sorted_ms: Array[float]) -> float:
+	var left := 0.0
+	for t in sorted_ms:
+		left += t / 100.0
+	for i in range(sorted_ms.size() - 1, 0, -1):
+		left -= sorted_ms[i]
+		if left <= 0.0:
+			return sorted_ms[i]
+	return sorted_ms[0]
 
 
 func _place(shot: Dictionary) -> void:

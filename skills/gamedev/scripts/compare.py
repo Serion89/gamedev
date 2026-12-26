@@ -6,8 +6,9 @@
 
 Pairs PNG files by name. If both folders hold timings.csv (written by the
 capture scripts), the frame time goes into the label, and triangles and draw
-calls are printed. With --limit, every shot whose median frame time is over that
-many ms, or was not measured, is named and the exit code is 1. Needs Pillow.
+calls are printed. With --limit, the median has to stay 10 % under that many ms
+and the slowest 1 % under the number itself. Shots that do not, or were not
+measured, are named and the exit code is 1. Needs Pillow.
 """
 import argparse
 import csv
@@ -17,6 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 GAP, BAR = 8, 40
+ROOM = 0.9  # the median stays 10 % under the limit, else nearly half the frames can be over it
 
 
 def timings(folder):
@@ -31,15 +33,20 @@ def over_limit(names, rows_before, rows_after, limit):
     """Print the shots that break the frame limit or cannot be checked. True when there is one."""
     bad = False
     for stem in (Path(name).stem for name in names):
-        if stem not in rows_after:
+        row = rows_after.get(stem)
+        if not row:
             print(f"{stem}: LIMIT NOT CHECKED, no frame time in the after folder")
             bad = True
             continue
-        new = float(rows_after[stem]["median_ms"])
-        if new > limit:
-            old = f", before {float(rows_before[stem]['median_ms']):.2f} ms" if stem in rows_before else ""
-            print(f"{stem}: OVER THE LIMIT by {new - limit:.2f} ms ({new:.2f} of {limit:.2f} ms{old})")
-            bad = True
+        for key, label, top in (("median_ms", "median", ROOM * limit), ("slow1_ms", "slowest 1 %", limit)):
+            if not row.get(key):
+                print(f"{stem}: {label} NOT CHECKED, no {key} in timings.csv; capture again with the current script")
+                bad = True
+            elif float(row[key]) > top:
+                old = (rows_before.get(stem) or {}).get(key)
+                print(f"{stem}: OVER THE LIMIT, {label} {float(row[key]):.2f} ms, may be {top:.2f} at most"
+                      + (f" (before {float(old):.2f})" if old else ""))
+                bad = True
     if not bad:
         print(f"all shots within {limit:.2f} ms")
     return bad
