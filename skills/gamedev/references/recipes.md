@@ -1,6 +1,6 @@
 # Recipes: complaint to exact settings
 
-Contents: how to use, flat outdoor scene, sun rays, static room (baked), changing room (live), plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, floaty jump and weak hits, blurry pixel art, flat 2D scene.
+Contents: how to use, flat outdoor scene, sun rays, static room (baked), changing room (live), plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, weak axe or melee swing, floaty jump and weak hits, blurry pixel art, flat 2D scene.
 
 ## How to use
 
@@ -137,6 +137,24 @@ Impulses, added once at the event:
 | slide hits its stop | forward 0.5 | pitch -190, yaw 30 | pitch -22, yaw 6 |
 
 The camera shake is multiplied by 0.35 before it turns the camera. Slide travel forward: 45 ms, accelerating. Breathing never stops: 0.8 mm sideways and 1.4 mm up at two different rates. Whole reload: about 2.8 s.
+
+## Weak axe or melee swing
+
+Starting points, not tested here. Tune by playing.
+
+| Phase | Time | What moves |
+|---|---|---|
+| answer | the same frame as the press, always below 100 ms | hands and shoulder already pull back |
+| wind-up | 0.25-0.35 s for a heavy axe, 0.10-0.15 s for a light weapon | slow at the end, the head of the axe comes last |
+| strike | 0.12-0.16 s | speeds up all the way into the hit, no slowing before it |
+| hit | one frame | damage, sound, chips, mark and camera kick on this **one animation event** |
+| recovery | 0.35-0.50 s | settle past the rest pose and back; **buffer** a new press during its second half |
+
+- **Hit stop** as in "Floaty jump, weak hits" below. It is separate from the next line.
+- Chopping wood only: the blade stays **stuck** for about 0.3 s, then a short pull with its own sound. Never in combat, there it feels like lost control.
+- A miss gets no hit stop, no kick and a longer follow-through.
+- Turn around the shoulder and the lower hand, not the centre of the axe. The upper hand slides down the handle during the strike.
+- Impulse at the hit through the springs of "Stiff reload or weapon motion" above, against the direction of the swing.
 
 ## Floaty jump, weak hits
 

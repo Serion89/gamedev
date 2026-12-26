@@ -48,7 +48,7 @@ Usage is at the top of each script; one `shots.json` has the same keys in Unity 
 
 | Complaint or request | Read |
 |---|---|
-| exact start values for a common complaint (flat outdoor scene, sun rays, static or changing room, weapon, lake, slow forest, reload, jump, pixel art) | `references/recipes.md`, with the reference of that area |
+| exact start values for a common complaint (flat outdoor scene, sun rays, static or changing room, weapon, lake, slow forest, reload, axe or melee swing, jump, pixel art) | `references/recipes.md`, with the reference of that area |
 | blocky, flat, plastic, empty, unrealistic, bad light, ugly faces or cloth, cheap or "AI made" | `references/graphics.md` |
 | "higher graphics", a level (low to extreme), settings menu | `references/quality-levels.md` |
 | new world, terrain, level, block world, city | `references/worlds.md` |

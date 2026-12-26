@@ -122,6 +122,7 @@ Photograph from eye height, not from a flying camera: each room from its doors, 
 ## Hard eye
 
 Read this list against the finished picture. One yes is work left to do.
+Look at the whole picture first, then at each part **zoomed in** to full pixel size: hands, held object, far edge, the end of every view. `scripts/grid.py` cuts out one part with `--crop x,y,w,h`.
 
 | Fault | How to see it | First fix |
 |---|---|---|
@@ -130,7 +131,7 @@ Read this list against the finished picture. One yes is work left to do.
 | blown-out sun patch | the floor pattern inside the patch is gone | less sun or exposure, more sky light, so that both fit |
 | black holes | shapes under tables and in shelves cannot be read | more bounce or paler walls; no fill lamp |
 | wrong scale | door 2.0-2.1 m, table 0.72-0.78, seat 0.42-0.48, sideboard 0.75-0.9, books 0.18-0.30, ceiling 2.4-2.9 | correct the size; scans can be off too, so measure each one |
-| wrong material for the place | outdoor decking as a parlour floor, concrete as plaster | read what the texture is a photo of |
+| wrong material for the place | outdoor decking as a parlour floor, concrete as plaster, wooden crates that read as brick because they share the wall's texture | read what the texture is a photo of; give each thing its own |
 | plastic wood | even shine, no roughness change | real roughness map, less specular |
 | visible tiling | the same knot or stain twice in view | larger tile, turn, offset, second texture |
 | floating or sunk furniture | no contact shadow, legs above the rug | set it on the surface below, look at it from floor height |
@@ -138,3 +139,6 @@ Read this list against the finished picture. One yes is work left to do.
 | **everything too neat** | chairs square to the table, books in one height, nothing in use | turn a chair as if someone got up, lean books, open one, a cup beside it, a cable to the lamp, a slightly turned rug |
 | nothing outside | the window shows one flat colour | a garden or street photo sky, brighter than the room, sun from the same side as in the room |
 | painted wood turned black | metal set to 1 or read from the wrong channel | metal 0 for wood, cloth, clay and paint
+| odd hands | count the fingers; thumb on the wrong side, joints bent backwards, fingers inside the handle or not touching it | see "Hands" in `objects.md` |
+| white sparkle on far water | single white pixels towards the far shore that jump between two frames | mipmaps on the normal map, lower smoothness far away; see "Calm lake" in `recipes.md` |
+| blank end of the view | the street or path stops at a bare wall or an empty box of a building | windows, door, pipes, sign or lamp on it, or something in front of it |

@@ -30,6 +30,7 @@ Read the licence on the page of the file itself, not only in the search result. 
 2. One file per event, not one long file for a whole action. Fire each on the **animation event**: the magazine click on the frame where the magazine stops.
 3. **Round robin**: at least 3-4 takes for anything heard often, never the same twice in a row, plus small random pitch (2-4 %) and level (1-2 dB).
 4. Layers for weight: **mechanical** (click, slide), **body** (thump), **cloth** (sleeve), **tail** (room or forest echo). For a reload the few main events matter; do not add every rattle.
+   The layers of **one** hit start together: put their loud starts within about 5 ms of each other, by the waveform. From about 20 ms apart they sound like two hits. Only the tail may come later.
 5. Loops: cross-fade end into start, longer than 30 s for ambience, no bird or knock that people recognise the second time.
 
 ## Keywords by subject
@@ -54,5 +55,7 @@ Read the licence on the page of the file itself, not only in the search result. 
 Claude cannot hear. It can measure, and must say what is left for a person.
 
 - Measure: clipping, loudness, silence at the start (delay), clicks at cut points, loop seam, left and right balance, offset between sound and frame (keep under 30 ms).
+- `python scripts/sound_check.py hit.wav forest.ogg` prints level, clipping, loudness, silence at the start, cut ends and balance for each file (needs numpy, and ffmpeg for anything but WAV).
+- **Phone test**, for games on phones, handhelds and laptops: small speakers play little below about 400 Hz, so a hit made of bass is gone there. Name the most important sound first, then what plays at the same moment, with the volumes the game uses: `python scripts/sound_check.py hit.wav forest.ogg --phone --gain 0 -12`. It takes the lows away and says whether the first sound is still the loudest. If not: pick or layer a real recording with more middle (crack, click, 1-4 kHz) or duck the others. More volume only moves the problem to headphones.
 - Look at the waveform next to the frame times and confirm that every event lines up.
 - Then ask the user to listen once with headphones and once with speakers, and name exactly what to judge.
