@@ -22,16 +22,26 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 
 ## Loop
 
-1. **See it.** Run the real build and take pictures from fixed cameras, or play the part. Never judge from code alone. If the game cannot run here, ask the user for screenshots or a clip and for frame times; without them, mark every result **unverified**.
+1. **See it.** Run the real build and take pictures from fixed cameras, or play the part. Never judge from code alone. If the game cannot run here, ask the user for screenshots or a clip and for frame times; without them, mark every result **unverified**. Set the **frame limit** (below) before the first change.
 2. **Name the fault** in plain words ("the wall has one flat colour", "the player only presses E"), then find the matching technique in the reference file. If `references/recipes.md` has the complaint, start from its values.
 3. **Pick the smallest change with the largest effect.** Order for looks: light, then materials, then shapes, then dressing, then post-processing. Order for speed: measure, then the largest cost first.
    Before any work on light, answer **does the light or the room change while playing?** No: **bake** it, at every graphics level. Yes: live bounce. See "Baked or live" in `references/graphics.md`.
 4. **Change one thing.** Keep a switch or the old build so both can be compared.
-5. **Prove it.** Same cameras, before and after; frame time in ms at the same places, and the bake time if light was baked. No gain: remove the change and write down that it failed.
+5. **Prove it.** Same cameras, before and after; frame time in ms at the same places, and the bake time if light was baked. No gain: remove the change and write down that it failed. Over the frame limit: it does not stay as it is.
 6. **Optimize.** Always, also after pure graphics work: run the pass in `references/optimization.md` and report triangles, draw calls and ms before and after.
    Then look at the picture once more with the **hard eye** list in `references/graphics.md`, as someone who wants to find a fault. Fix what it finds before showing the result.
 7. **Regression round.** Play through or run the tests; look for new faults next to the change (floating objects, clipping, blocked paths, unreadable text).
 8. **Log** the decision, the reason and the measured number in the decision file of the project.
+
+## Frame limit
+
+The frame time is a limit, not only a number in the report.
+
+- **Set it first.** Take the target machine and frame rate from the project or the request. Nothing there: 60 fps, so 16.7 ms, on this machine; for a chosen graphics level the line "Frame time to stay under" in `references/quality-levels.md`. Say which limit was used, do not ask for it.
+- **A change that goes over it does not stay as it is.** Optimize the change and measure again. Still over: put in a cheaper version, or take it out. Tell the user both prices, for example "the full version costs 9 ms and breaks the limit, this one costs 3 ms and has no mirror".
+- **Already over it before the first change:** make the game faster first. Until it is under, no change may add time.
+- Only the user can raise the limit. An effect they want anyway goes into a higher level or an option, switched off by default.
+- Leave room: measure in the heaviest place, not in an empty corner. The limit is only proven on the machine that was measured; for any other one say that it is not checked.
 
 ## Capture and compare
 
@@ -42,7 +52,7 @@ With a reference picture: follow `references/objects.md`, and compare side by si
 | Unreal | `BugItGo` and `HighResShot`, see Unreal notes in `references/optimization.md` |
 | own engine | add a command-line switch that sets the camera and saves a PNG |
 
-Usage is at the top of each script; one `shots.json` has the same keys in Unity and Godot (positions differ: Unity looks along +Z, Godot along -Z). Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
+Usage is at the top of each script; one `shots.json` has the same keys in Unity and Godot (positions differ: Unity looks along +Z, Godot along -Z). Capture into `shots/before`, change, capture into `shots/after`, then `python scripts/compare.py shots/before shots/after shots/compare` (needs Pillow). With `--limit 16.7` it names every shot that is over the frame limit and ends with exit code 1. Look at the pictures; the numbers only say how much changed. Animation, particles and random spawns differ between runs, so compare two unchanged runs first to know the noise.
 
 ## Which reference to read
 

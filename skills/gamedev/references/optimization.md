@@ -21,7 +21,7 @@ Do this after every graphics change. One step at a time, picture and numbers aft
 
 1. Frame time in **ms**, not fps. 60 fps is 16.7 ms; also record **1 % low**.
 2. Fixed cameras in the heaviest places, release build, same resolution, vertical sync off, mains power, no other heavy program, warm-up first, several rounds in changing order. Compare only medians of equal conditions.
-3. Name the target machine and the target frame rate. Stop when it is reached.
+3. Name the target machine and the target frame rate. Stop when it is reached. The same number is the **frame limit** for every later change, see `SKILL.md`.
 4. Switch one feature off at a time and note the saved ms: that is its largest possible gain. Work on the largest. Build this in once as a command-line or debug switch (`-off shadow`, `-off fog`), then the whole table comes from one build.
 5. Keep a change only when the gain is above the noise and pictures match (**image diff**). Try each saving alone first; one that costs looks and saves almost nothing must not slip in with the good ones.
 6. Find the noise by running the same build twice. A single run can be off by 20 %.

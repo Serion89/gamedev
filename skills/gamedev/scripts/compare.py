@@ -2,10 +2,12 @@
 """Put before and after shots side by side and print how much changed.
 
     python compare.py shots/before shots/after shots/compare
+    python compare.py shots/before shots/after shots/compare --limit 16.7
 
 Pairs PNG files by name. If both folders hold timings.csv (written by the
 capture scripts), the frame time goes into the label, and triangles and draw
-calls are printed. Needs Pillow.
+calls are printed. With --limit, every shot whose median frame time is over that
+many ms, or was not measured, is named and the exit code is 1. Needs Pillow.
 """
 import argparse
 import csv
@@ -25,12 +27,31 @@ def timings(folder):
         return {row["name"]: row for row in csv.DictReader(f)}
 
 
+def over_limit(names, rows_before, rows_after, limit):
+    """Print the shots that break the frame limit or cannot be checked. True when there is one."""
+    bad = False
+    for stem in (Path(name).stem for name in names):
+        if stem not in rows_after:
+            print(f"{stem}: LIMIT NOT CHECKED, no frame time in the after folder")
+            bad = True
+            continue
+        new = float(rows_after[stem]["median_ms"])
+        if new > limit:
+            old = f", before {float(rows_before[stem]['median_ms']):.2f} ms" if stem in rows_before else ""
+            print(f"{stem}: OVER THE LIMIT by {new - limit:.2f} ms ({new:.2f} of {limit:.2f} ms{old})")
+            bad = True
+    if not bad:
+        print(f"all shots within {limit:.2f} ms")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("before", type=Path)
     ap.add_argument("after", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--stack", action="store_true", help="before above after, for very wide shots")
+    ap.add_argument("--limit", type=float, help="frame limit in ms, e.g. 16.7 for 60 fps")
     args = ap.parse_args()
 
     before = {p.name: p for p in args.before.glob("*.png")}
@@ -81,6 +102,9 @@ def main():
                 if int(old.get(key) or 0) and int(new.get(key) or 0):
                     line += f", {int(old[key]):,} -> {int(new[key]):,} {key.replace('_', ' ')}"
         print(line)
+
+    if args.limit is not None and over_limit(names, rows_before, rows_after, args.limit):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
